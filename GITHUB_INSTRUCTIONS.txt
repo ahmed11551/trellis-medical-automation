@@ -1,0 +1,17 @@
+=== ИНСТРУКЦИИ ПО ЗАГРУЗКЕ НА GITHUB ===
+
+1. Создайте репозиторий на GitHub.com:
+   - Название: trellis-medical-automation
+   - Описание: 🏥 Trellis - Medical Process Automation Platform
+   - Public или Private
+
+2. Выполните команды (замените YOUR_USERNAME):
+   git remote add origin https://github.com/YOUR_USERNAME/trellis-medical-automation.git
+   git branch -M main
+   git push -u origin main
+
+3. Проект готов к загрузке!
+   - 44 файла
+   - 7,902 строки кода
+   - Полная документация
+   - Готовые Docker контейнеры
