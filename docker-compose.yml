@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: trellis
+      POSTGRES_USER: trellis
+      POSTGRES_PASSWORD: trellis_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Redis for caching and queues
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # Backend API
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://trellis:trellis_password@postgres:5432/trellis
+      - REDIS_URL=redis://redis:6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend:/app
+      - ./uploads:/app/uploads
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  # AI Agent Service
+  ai-agent:
+    build: ./ai-agent
+    ports:
+      - "8001:8001"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=postgresql://trellis:trellis_password@postgres:5432/trellis
+    depends_on:
+      - postgres
+    volumes:
+      - ./ai-agent:/app
+
+  # Document Processor
+  document-processor:
+    build: ./document-processor
+    ports:
+      - "8002:8002"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - AZURE_COMPUTER_VISION_KEY=${AZURE_COMPUTER_VISION_KEY}
+    depends_on:
+      - redis
+    volumes:
+      - ./document-processor:/app
+      - ./uploads:/app/uploads
+
+  # Analytics Service
+  analytics:
+    build: ./analytics
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=postgresql://trellis:trellis_password@postgres:5432/trellis
+    depends_on:
+      - postgres
+    volumes:
+      - ./analytics:/app
+
+volumes:
+  postgres_data:
